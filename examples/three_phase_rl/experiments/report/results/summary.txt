@@ -1,0 +1,67 @@
+Certified average-cost lower bounds -- three-phase inverter with RL load
+generated 19-Dec-2026 09:33:00
+
+experiment "report"
+r = 5 Ohm, L = 0.017 H, Vbus = 200 V, fe = 50 Hz, Ts = 0.0001 s, iref = [5 0] A
+region: disk ||xi|| <= 1.3, ||z|| = 1
+n = 4, m = 7 modes, n_g = 2, n_q = 1
+
+--- region check
+samples in X: yes;  compact, Archimedean: yes (||x|| <= R = 1.6401);  ell in X.g: yes
+controlled invariant on 4000 samples: 0 violations (worst margin 2.171e-02)
+
+--- baseline [Do 2026]
+nu = 4.7668e-04  (eps_b = 0.2152 A, phi = 0.9711)   sqrt(nu) = 2.1833 %
+
+--- certified bounds
+d   rho^(d)       sqrt [%]     increment 
+1   1.260998e-03  3.5511       NaN
+2   1.463163e-03  3.8251       +0.2741
+3   1.941666e-03  4.4064       +0.5813
+4   2.312809e-03  4.8092       +0.4027
+5   2.472491e-03  4.9724       +0.1632
+6   2.557962e-03  5.0576       +0.0852
+improvement over the baseline: x5.37 in rho, x2.32 in sqrt
+
+--- SDP size  (35 semidefinite constraints)
+d    variables  equalities   largest LMI   time [s]  solver [s]
+1          162         105      5 x 5           0.42        0.01
+2         1540         490     15 x 15          0.56        0.04
+3         8960        1470     35 x 35          1.00        0.33
+4        38470        3465     70 x 70          3.60        1.98
+5       133518        7007    126 x 126        14.81        8.61
+6       394947       12740    210 x 210        67.43       41.79
+  time = solvesos call (YALMIP compilation + MOSEK); solver = MOSEK only
+
+--- solution quality (normalized problem)
+d   sosres     sosres/rhoS sosres/rho   minres     pinf      dinf     
+1   2.05e-08   1.10e-06    1.62e-05     4.91e-05   1.0e-08   1.0e-08  
+2   3.49e-08   1.61e-06    2.39e-05     4.80e-05   8.0e-09   8.0e-09  
+3   2.61e-08   9.09e-07    1.34e-05     5.41e-06   4.0e-09   4.0e-09  
+4   1.39e-07   4.08e-06    6.03e-05     1.95e-05   2.0e-08   6.0e-09  
+5   9.58e-07   2.62e-05    3.88e-04     3.27e-05   1.0e-07   2.0e-08  
+6   4.72e-07   1.25e-05    1.85e-04     9.00e-06   3.0e-08   1.0e-08  
+max sosres/rhoS = 2.62e-05 (consistent units); max sosres/rho^(d) = 3.88e-04 (normalized residual over rho in original units)
+min sampled residual = 5.41e-06 (>= 0 confirms the certificates on the samples)
+
+--- FCS-MPC (N = 5, gurobi, 10000 steps, 30 initial conditions)
+THD  : min 5.5124 %   mean 5.6191 %   max 6.0405 %
+Jbar : min 3.0386e-03   mean 3.1601e-03   max 3.6487e-03
+relaxed steps (state constraint dropped): 0 in total
+f_sw : mean a/b/c = 1295.2 / 1282.2 / 1275.8 Hz, overall mean 1284.4 Hz (min 1200.5, max 1494.0)
+       f_sw,p = n_p/(2 Nsim Ts), u_{-1} = [0 0 0], zero vector as [0 0 0] or [1 1 1]
+time : 12.68 ms/step per run, 273 s wall time (16 workers)
+
+--- bracket and gaps (using the largest order, d = 6)
+5.0576 %  <=  sqrt(rho*)  <=  5.5124 %
+best-run gap : 0.4547 % in THD,  4.8067e-04 in average cost (min Jbar - rho)
+worst-run gap: 0.9829 % in THD,  1.0908e-03 in average cost (max Jbar - rho)
+
+--- switching law u = argmin_u h^(6)(f_u(x)) s.t. f_u(x) in X (10000 steps, 30 initial conditions)
+       h in original units, from the SOS certificate of order d; same initial conditions as the MPC
+THD  : min 6.4637 %   mean 6.5412 %   max 6.6333 %
+Jbar : min 4.1780e-03   mean 4.2789e-03   max 4.4000e-03
+relaxed steps (no admissible mode): 0 in total
+f_sw : mean a/b/c = 1248.2 / 1250.4 / 1251.8 Hz, overall mean 1250.1 Hz (min 1201.0, max 1305.5)
+time : 0.639 ms/step per run, 13 s wall time
+gap to sqrt(rho^(6)): best run 1.4061 %, worst run 1.5756 % in THD
